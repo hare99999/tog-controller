@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOG Controller — Il joypad di cartone e alluminio</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root{
+  --kraft:#c9a876;
+  --kraft-dark:#a8824f;
+  --kraft-deep:#7a5c38;
+  --ink:#211a12;
+  --paper:#f4ead9;
+  --foil:#c9d0d4;
+  --foil-dark:#9aa4aa;
+  --spark:#e8a52e;
+  --spark-bright:#ffc857;
+  --teal:#2f5d55;
+  --teal-dark:#1e3d38;
+  --radius: 14px;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Inter', sans-serif;
+  line-height:1.55;
+  overflow-x:hidden;
+}
+::selection{background:var(--spark); color:var(--ink);}
+
+h1,h2,h3{
+  font-family:'Space Grotesk', sans-serif;
+  font-weight:700;
+  letter-spacing:-0.01em;
+}
+.mono{font-family:'JetBrains Mono', monospace;}
+
+a{color:inherit;}
+
+/* ---------- texture ---------- */
+.cardboard-texture{
+  background-image:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.035) 0px, rgba(0,0,0,0.035) 2px, transparent 2px, transparent 26px),
+    linear-gradient(180deg, var(--kraft), var(--kraft-dark));
+}
+
+/* ---------- nav ---------- */
+.nav{
+  position:fixed; top:0; left:0; right:0; z-index:50;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 32px;
+  background:rgba(33,26,18,0.92);
+  backdrop-filter:blur(6px);
+  color:var(--paper);
+}
+.nav .brand{
+  font-family:'Space Grotesk'; font-weight:700; font-size:1.05rem;
+  display:flex; align-items:center; gap:10px; letter-spacing:0.02em;
+}
+.nav .brand .dot{width:10px; height:10px; border-radius:50%; background:var(--spark-bright); box-shadow:0 0 10px var(--spark-bright);}
+.nav ul{list-style:none; display:flex; gap:28px; font-size:0.85rem;}
+.nav ul a{text-decoration:none; opacity:0.75; transition:opacity .2s;}
+.nav ul a:hover{opacity:1;}
+.nav-toggle{display:none; background:none; border:none; color:var(--paper); font-size:1.4rem; cursor:pointer;}
+
+@media(max-width:760px){
+  .nav ul{position:fixed; top:60px; right:0; left:0; flex-direction:column; background:var(--ink); padding:20px 32px; gap:16px; transform:translateY(-130%); transition:transform .3s ease;}
+  .nav ul.open{transform:translateY(0);}
+  .nav-toggle{display:block;}
+}
+
+/* ---------- hero ---------- */
+.hero{
+  min-height:100vh;
+  display:flex; flex-direction:column; justify-content:center;
+  padding:140px 8vw 80px;
+  position:relative;
+  background:radial-gradient(ellipse at 75% 20%, rgba(232,165,46,0.18), transparent 55%), var(--ink);
+  color:var(--paper);
+  overflow:hidden;
+}
+.hero .eyebrow{
+  font-family:'JetBrains Mono'; font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+  color:var(--spark-bright); margin-bottom:18px;
+}
+.hero h1{
+  font-size:clamp(2.6rem, 7vw, 5.4rem);
+  line-height:0.98;
+  max-width:14ch;
+}
+.hero h1 span{color:var(--spark-bright);}
+.hero p.lead{
+  max-width:560px; margin-top:26px; font-size:1.08rem; color:#d9cdb8;
+}
+.hero .credits{
+  margin-top:44px; font-family:'JetBrains Mono'; font-size:0.8rem; color:#9c8f78; line-height:1.9;
+}
+.hero .credits b{color:var(--paper);}
+.hero .scroll-cue{
+  position:absolute; bottom:36px; left:8vw; font-family:'JetBrains Mono'; font-size:0.75rem; color:#8a7d67;
+  display:flex; align-items:center; gap:10px;
+}
+.hero .scroll-cue .line{width:36px; height:1px; background:#8a7d67; animation:pulseLine 2s infinite;}
+@keyframes pulseLine{0%,100%{opacity:.3;}50%{opacity:1;}}
+
+/* decorative wire */
+.hero .wire-deco{
+  position:absolute; right:-5%; top:0; bottom:0; width:55%;
+  opacity:0.5; pointer-events:none;
+}
+
+/* ---------- section shell ---------- */
+section{position:relative; padding:110px 8vw;}
+.section-head{max-width:760px; margin-bottom:56px;}
+.section-head .num{font-family:'JetBrains Mono'; font-size:0.8rem; color:var(--teal); letter-spacing:0.1em;}
+.section-head h2{font-size:clamp(1.9rem, 4vw, 2.8rem); margin-top:10px;}
+.section-head p{margin-top:16px; font-size:1.05rem; max-width:62ch; opacity:0.85;}
+
+.torn-top{
+  position:relative;
+}
+.torn-top::before{
+  content:""; position:absolute; top:0; left:0; right:0; height:14px;
+  background:inherit;
+  clip-path:polygon(0% 100%,3% 20%,7% 100%,11% 10%,15% 100%,19% 30%,23% 100%,27% 5%,31% 100%,35% 25%,39% 100%,43% 15%,47% 100%,51% 30%,55% 100%,59% 10%,63% 100%,67% 20%,71% 100%,75% 5%,79% 100%,83% 25%,87% 100%,91% 15%,95% 100%,100% 30%,100% 100%);
+  transform:translateY(-100%);
+}
+
+/* ---------- audience section ---------- */
+.audience{background:var(--paper);}
+.audience-grid{display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;}
+.audience-visual{
+  background:var(--kraft); border-radius:var(--radius); padding:34px; position:relative;
+  box-shadow:0 20px 40px -20px rgba(122,92,56,0.5);
+}
+.audience-visual .chip{
+  display:inline-block; background:var(--ink); color:var(--spark-bright); font-family:'JetBrains Mono';
+  font-size:0.72rem; padding:5px 12px; border-radius:20px; margin:4px 6px 4px 0;
+}
+.audience p b{color:var(--teal-dark);}
+@media(max-width:820px){.audience-grid{grid-template-columns:1fr;}}
+
+/* ---------- materials ---------- */
+.materials{background:var(--ink); color:var(--paper);}
+.material-cards{display:grid; grid-template-columns:repeat(3,1fr); gap:26px; margin-top:10px;}
+.mcard{
+  background:#2a2117; border:1px solid #3a2f21; border-radius:var(--radius);
+  padding:30px 26px; transition:transform .25s ease, border-color .25s;
+}
+.mcard:hover{transform:translateY(-6px); border-color:var(--spark);}
+.mcard .icon{width:44px; height:44px; margin-bottom:18px;}
+.mcard h3{font-size:1.15rem; color:var(--spark-bright); margin-bottom:10px;}
+.mcard p{font-size:0.94rem; color:#c9bda6;}
+@media(max-width:820px){.material-cards{grid-template-columns:1fr;}}
+
+/* ---------- how it works / demo ---------- */
+.how{background:var(--paper);}
+.demo-wrap{
+  display:grid; grid-template-columns:1.1fr 0.9fr; gap:60px; align-items:center;
+}
+@media(max-width:900px){.demo-wrap{grid-template-columns:1fr;}}
+
+.circuit-demo{
+  background:var(--ink); border-radius:20px; padding:40px 30px 34px;
+  position:relative; overflow:hidden; user-select:none;
+  box-shadow:0 24px 50px -22px rgba(33,26,18,0.6);
+}
+.stack{position:relative; height:230px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;}
+.foil-layer{
+  width:78%; height:34px; border-radius:6px;
+  background:linear-gradient(180deg, #e4e9eb, var(--foil-dark));
+  box-shadow:0 2px 6px rgba(0,0,0,0.3);
+  position:relative; z-index:2;
+  transition:transform .18s cubic-bezier(.4,0,.2,1);
+}
+.foil-layer.top{margin-bottom:0;}
+.foil-layer .label{
+  position:absolute; left:8px; top:50%; transform:translateY(-50%);
+  font-family:'JetBrains Mono'; font-size:0.62rem; color:#38434a;
+}
+.spacer{
+  width:78%; height:56px; background:repeating-linear-gradient(135deg, var(--kraft-dark), var(--kraft-dark) 6px, var(--kraft) 6px, var(--kraft) 12px);
+  position:relative; display:flex; align-items:center; justify-content:center; z-index:1;
+  border-top:2px dashed #6b5027; border-bottom:2px dashed #6b5027;
+}
+.spacer .hole{
+  width:34px; height:34px; border-radius:50%; background:var(--ink);
+  box-shadow:inset 0 0 0 2px #4a3a24;
+}
+.spark-fx{
+  position:absolute; left:50%; top:50%; width:10px; height:10px; border-radius:50%;
+  transform:translate(-50%,-50%) scale(0); background:var(--spark-bright);
+  box-shadow:0 0 0px var(--spark-bright); z-index:3; pointer-events:none;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.circuit-demo.pressed .foil-layer.top{transform:translateY(46px) scaleY(0.7);}
+.circuit-demo.pressed .spark-fx{transform:translate(-50%,-50%) scale(1); box-shadow:0 0 28px 10px var(--spark-bright);}
+
+.press-btn{
+  display:block; margin:26px auto 0; padding:14px 30px; border:none; border-radius:40px;
+  background:var(--spark-bright); color:var(--ink); font-family:'Space Grotesk'; font-weight:700;
+  font-size:0.95rem; letter-spacing:0.02em; cursor:pointer; transition:transform .15s ease, box-shadow .15s ease;
+  box-shadow:0 8px 0 #b5791f;
+}
+.press-btn:active{transform:translateY(6px); box-shadow:0 2px 0 #b5791f;}
+
+.demo-status{
+  text-align:center; margin-top:20px; font-family:'JetBrains Mono'; font-size:0.85rem; color:#9c8f78;
+  transition:color .2s;
+}
+.demo-status.live{color:var(--spark-bright);}
+
+.how-steps{counter-reset:step;}
+.how-step{display:flex; gap:18px; margin-bottom:26px;}
+.how-step .n{
+  font-family:'JetBrains Mono'; font-weight:600; color:var(--teal); flex-shrink:0; font-size:0.95rem; padding-top:2px;
+}
+.how-step p{font-size:1rem; opacity:0.9;}
+
+/* ---------- pros/cons ---------- */
+.balance{background:var(--kraft); color:var(--ink);}
+.balance-grid{display:grid; grid-template-columns:1fr 1fr; gap:0; border-radius:var(--radius); overflow:hidden; box-shadow:0 20px 40px -20px rgba(122,92,56,0.6);}
+.balance-col{padding:40px 34px;}
+.balance-col.pro{background:var(--teal-dark); color:var(--paper);}
+.balance-col.con{background:#3a2416; color:var(--paper);}
+.balance-col h3{font-family:'JetBrains Mono'; font-size:0.9rem; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:22px;}
+.balance-col.pro h3{color:#7fd7c4;}
+.balance-col.con h3{color:#f0a878;}
+.balance-col ul{list-style:none;}
+.balance-col li{padding:10px 0; border-top:1px solid rgba(255,255,255,0.1); font-size:0.95rem;}
+.balance-col li:first-child{border-top:none;}
+.balance-col li b{display:block; font-family:'Space Grotesk'; font-size:0.95rem; margin-bottom:2px;}
+@media(max-width:820px){.balance-grid{grid-template-columns:1fr;}}
+
+/* ---------- team ---------- */
+.team{background:var(--ink); color:var(--paper); text-align:center;}
+.team .members{display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin-top:30px;}
+.team .member{
+  font-family:'JetBrains Mono'; font-size:0.85rem; padding:10px 20px; border:1px solid #423522; border-radius:30px; color:#d9cdb8;
+}
+
+/* ---------- QR / access section ---------- */
+.access{background:var(--paper);}
+.access-grid{display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start;}
+@media(max-width:900px){.access-grid{grid-template-columns:1fr;}}
+.qr-box{
+  background:var(--ink); border-radius:var(--radius); padding:34px; color:var(--paper);
+}
+.qr-box label{font-family:'JetBrains Mono'; font-size:0.8rem; color:#9c8f78; display:block; margin-bottom:10px;}
+.qr-box input{
+  width:100%; padding:12px 14px; border-radius:8px; border:1px solid #423522; background:#1a140d; color:var(--paper);
+  font-family:'JetBrains Mono'; font-size:0.85rem; margin-bottom:14px;
+}
+.qr-box button{
+  width:100%; padding:13px; border:none; border-radius:8px; background:var(--spark-bright); color:var(--ink);
+  font-family:'Space Grotesk'; font-weight:700; cursor:pointer; margin-bottom:20px;
+}
+#qrcode{background:var(--paper); border-radius:10px; display:flex; align-items:center; justify-content:center; min-height:180px; padding:16px;}
+#qrcode img{image-rendering:pixelated;}
+.qr-placeholder{font-family:'JetBrains Mono'; font-size:0.78rem; color:#8a7d67; text-align:center;}
+.download-link{display:none; text-align:center; margin-top:12px; font-family:'JetBrains Mono'; font-size:0.8rem; color:var(--spark-bright); text-decoration:underline;}
+
+.access ol{margin-top:16px; padding-left:20px;}
+.access ol li{margin-bottom:12px; font-size:0.98rem;}
+.access ol li b{color:var(--teal-dark);}
+
+/* ---------- 3D viewer ---------- */
+.viewer-shell{background:#1a140d; border-radius:var(--radius); padding:26px; border:1px solid #3a2f21;}
+.viewer-toggle{display:flex; gap:2px; margin-bottom:16px; width:fit-content; border-radius:8px; overflow:hidden; border:1px solid #3a2f21;}
+.v-btn{
+  font-family:'JetBrains Mono'; font-size:0.8rem; letter-spacing:0.03em;
+  background:transparent; color:#c9bda6; border:none; padding:10px 22px; cursor:pointer;
+  transition:background .15s, color .15s;
+}
+.v-btn.active{background:var(--spark-bright); color:var(--ink);}
+#viewer3d{
+  position:relative; width:100%; height:min(56vw, 420px);
+  background:radial-gradient(ellipse at 50% 30%, rgba(232,165,46,0.12), transparent 60%), #120d08;
+  border-radius:12px; overflow:hidden; cursor:grab;
+}
+#viewer3d canvas{display:block;}
+.viewer-loading{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-family:'JetBrains Mono'; font-size:0.82rem; color:#9c8f78; text-align:center; padding:0 20px;
+}
+.viewer-hint{margin-top:14px; font-family:'JetBrains Mono'; font-size:0.75rem; color:#9c8f78;}
+
+/* ---------- resources ---------- */
+.resources-grid{display:grid; grid-template-columns:1.1fr 0.9fr; gap:48px; align-items:start;}
+@media(max-width:900px){.resources-grid{grid-template-columns:1fr;}}
+.video-embed{position:relative; width:100%; aspect-ratio:16/9; border-radius:var(--radius); overflow:hidden; box-shadow:0 20px 40px -20px rgba(33,26,18,0.5); background:#000;}
+.resource-list{list-style:none;}
+.resource-list li{padding:16px 0; border-top:1px solid #d9cdb0;}
+.resource-list li:first-child{border-top:none;}
+.resource-list a{
+  display:block; font-family:'Space Grotesk'; font-weight:600; font-size:1.02rem; color:var(--teal-dark);
+  text-decoration:none;
+}
+.resource-list a:hover{text-decoration:underline;}
+.resource-list span{display:block; font-size:0.88rem; opacity:0.75; margin-top:3px;}
+
+footer{
+  background:var(--ink); color:#7a6c54; text-align:center; padding:34px 8vw; font-family:'JetBrains Mono'; font-size:0.78rem;
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="brand"><span class="dot"></span>TOG · Controller Inclusivo</div>
+  <ul id="navlinks">
+    <li><a href="#chi">A chi</a></li>
+    <li><a href="#materiali">Materiali</a></li>
+    <li><a href="#funziona">Come funziona</a></li>
+    <li><a href="#bilancio">Bilancio</a></li>
+    <li><a href="#migliorie">Sviluppi</a></li>
+    <li><a href="#scocca">Scocca 3D</a></li>
+    <li><a href="#risorse">Risorse</a></li>
+    <li><a href="#accesso">Prova il progetto</a></li>
+  </ul>
+  <button class="nav-toggle" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="eyebrow">Fondazione TOG — Progetto Gruppo 2</div>
+  <h1>Un joypad fatto di <span>cartone</span> e <span>alluminio</span>.</h1>
+  <p class="lead">Un controller da gioco accessibile, costruito con Makey&nbsp;Makey, fogli di alluminio e cartone: economico, personalizzabile e pensato per chi ha una mobilità ridotta degli arti superiori.</p>
+  <div class="credits">
+    <div>Gruppo 2 — Progetto TOG</div>
+    <div><b>Raouj Wassim</b> · <b>Alessandro Araujo</b> · <b>Bamba Ndiaye</b></div>
+    <div style="margin-top:6px; opacity:0.75;">ITS Giulio Natta — Technology and Digital Healthcare · A.S. 2026</div>
+  </div>
+  <div class="scroll-cue"><div class="line"></div>scorri per scoprire come funziona</div>
+</header>
+
+<!-- A CHI E' DESTINATO -->
+<section id="chi" class="audience">
+  <div class="section-head">
+    <div class="num">01 — Destinatari</div>
+    <h2>A chi è destinato il controller?</h2>
+  </div>
+  <div class="audience-grid">
+    <div>
+      <p>Il <b>Makey-Makey</b> trasforma superfici in alluminio in veri e propri tasti interattivi, attivabili con un tocco leggero. Il controller che ne nasce è <b>ampio, personalizzabile ed economico</b>.</p>
+      <p style="margin-top:16px;">È pensato per:</p>
+    </div>
+    <div class="audience-visual">
+      <span class="chip">Bambini con ridotta mobilità degli arti superiori</span>
+      <span class="chip">Percorsi di riabilitazione</span>
+      <span class="chip">Persone con disabilità cognitive</span>
+      <span class="chip">Educatori e terapisti</span>
+      <p style="margin-top:18px; font-size:0.92rem; opacity:0.8;">Uno strumento economico, personalizzabile e facile da ricostruire — adattabile a ogni utente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MATERIALI -->
+<section id="materiali" class="materials">
+  <div class="section-head">
+    <div class="num" style="color:var(--spark-bright);">02 — Componenti</div>
+    <h2>Com'è composto?</h2>
+    <p style="opacity:0.75;">Tre materiali semplici, combinati per creare un'interfaccia di gioco accessibile.</p>
+  </div>
+  <div class="material-cards">
+    <div class="mcard">
+      <svg class="icon" viewBox="0 0 48 48" fill="none"><rect x="6" y="14" width="36" height="26" rx="2" stroke="#e8a52e" stroke-width="2"/><path d="M6 20h36M18 14v6M30 14v6" stroke="#e8a52e" stroke-width="2"/></svg>
+      <h3>Cartone</h3>
+      <p>Sostiene i vari componenti: leggero, economico e facile da lavorare. Permette di costruire un controller personalizzato — pulsanti più grandi o posizionati in modo più accessibile.</p>
+    </div>
+    <div class="mcard">
+      <svg class="icon" viewBox="0 0 48 48" fill="none"><path d="M6 24c0-9 8-16 18-16s18 7 18 16-8 16-18 16" stroke="#e8a52e" stroke-width="2"/><path d="M6 24h36" stroke="#e8a52e" stroke-width="2" stroke-dasharray="2 3"/></svg>
+      <h3>Alluminio</h3>
+      <p>Materiale conduttivo collegato al Makey-Makey. Quando l'utente entra in contatto con la superficie, l'elettricità passa e attiva il comando.</p>
+    </div>
+    <div class="mcard">
+      <svg class="icon" viewBox="0 0 48 48" fill="none"><rect x="10" y="10" width="28" height="28" rx="4" stroke="#e8a52e" stroke-width="2"/><circle cx="18" cy="18" r="2" fill="#e8a52e"/><circle cx="30" cy="18" r="2" fill="#e8a52e"/><circle cx="24" cy="30" r="2" fill="#e8a52e"/></svg>
+      <h3>Makey-Makey</h3>
+      <p>La scheda "cervello" del sistema: collegata al computer via USB, trasforma un contatto elettrico in un comando, come se si premesse un tasto della tastiera.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COME FUNZIONA -->
+<section id="funziona" class="how">
+  <div class="section-head">
+    <div class="num">03 — Meccanismo</div>
+    <h2>Come funziona?</h2>
+    <p>Il controller è composto da due strati di alluminio sovrapposti, separati da un distanziatore non conduttivo con un foro centrale. Prova a premere.</p>
+  </div>
+  <div class="demo-wrap">
+    <div class="circuit-demo" id="circuitDemo">
+      <div class="stack">
+        <div class="foil-layer top"><span class="label">alluminio · superiore</span></div>
+        <div class="spacer"><div class="hole"></div><div class="spark-fx" id="sparkFx"></div></div>
+        <div class="foil-layer bottom"><span class="label">alluminio · inferiore</span></div>
+      </div>
+      <button class="press-btn" id="pressBtn">PREMI QUI</button>
+      <div class="demo-status" id="demoStatus">Circuito aperto — nessun segnale</div>
+    </div>
+    <div class="how-steps">
+      <div class="how-step"><div class="n">01</div><p>A riposo, i due strati non si toccano: il circuito rimane <b>aperto</b>.</p></div>
+      <div class="how-step"><div class="n">02</div><p>Una leggera pressione flette il foglio superiore attraverso il foro del distanziatore.</p></div>
+      <div class="how-step"><div class="n">03</div><p>I due strati entrano in contatto: il circuito si <b>chiude</b>.</p></div>
+      <div class="how-step"><div class="n">04</div><p>Il Makey-Makey legge l'impulso e lo invia al computer come un tasto premuto: il gioco riceve il comando.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- VANTAGGI/SVANTAGGI -->
+<section id="bilancio" class="balance">
+  <div class="section-head">
+    <div class="num">04 — Bilancio</div>
+    <h2>Vantaggi, svantaggi e soluzioni</h2>
+  </div>
+  <div class="balance-grid">
+    <div class="balance-col pro">
+      <h3>Vantaggi</h3>
+      <ul>
+        <li><b>Controller</b>economico, inclusivo e personalizzabile; facile da costruire e riparare.</li>
+        <li><b>Alluminio</b>ottimo conduttore; superfici ampie e modellabili a basso costo.</li>
+        <li><b>Makey-Makey</b>plug &amp; play via USB e sicuro a bassa tensione; trasforma ogni oggetto conduttivo in un tasto.</li>
+        <li><b>Cartone</b>leggero, economico e facile da lavorare e adattare.</li>
+      </ul>
+    </div>
+    <div class="balance-col con">
+      <h3>Svantaggi e soluzioni</h3>
+      <ul>
+        <li><b>Controller</b>poco robusto e con pochi comandi disponibili.</li>
+        <li><b>Alluminio</b>si ossida, si strappa e può causare contatti accidentali.</li>
+        <li><b>Makey-Makey</b>pochi input disponibili e meno preciso di un controller professionale.</li>
+        <li><b>Cartone</b>poco resistente a umidità e usura, quindi poco durevole.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SVILUPPI FUTURI -->
+<section id="migliorie" class="how">
+  <div class="section-head">
+    <div class="num">05 — Sviluppi futuri</div>
+    <h2>Come si può migliorare?</h2>
+    <p>Tre direzioni per rendere il controller più espressivo e ancora più su misura per chi lo usa.</p>
+  </div>
+  <div class="material-cards" style="margin-top:0;">
+    <div class="mcard" style="background:var(--paper); color:var(--ink); border:1px solid #d9cdb0;">
+      <h3 style="color:var(--teal-dark);">Velostat</h3>
+      <p style="color:#4a4232;">Materiale sensibile alla pressione: permetterebbe un input graduato, ad esempio per accelerare in un videogioco invece di un semplice on/off.</p>
+    </div>
+    <div class="mcard" style="background:var(--paper); color:var(--ink); border:1px solid #d9cdb0;">
+      <h3 style="color:var(--teal-dark);">Accelerometro</h3>
+      <p style="color:#4a4232;">Posizionato sulla testa o sul braccio, permetterebbe di muovere la visuale di gioco in modo naturale, senza bisogno di una levetta.</p>
+    </div>
+    <div class="mcard" style="background:var(--paper); color:var(--ink); border:1px solid #d9cdb0;">
+      <h3 style="color:var(--teal-dark);">Console di supporto</h3>
+      <p style="color:#4a4232;">Una struttura personalizzata per ogni controller, che si adatti al grado di mobilità e al tipo di disabilità di ciascun utente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SCOCCA 3D -->
+<section id="scocca" class="materials">
+  <div class="section-head">
+    <div class="num" style="color:var(--spark-bright);">06 — Case stampato in 3D</div>
+    <h2>La scocca, progettata su Fusion 360</h2>
+    <p style="opacity:0.75;">Protegge gli strati di alluminio e la scheda Makey Makey. Ruota il modello per esplorarlo da ogni lato.</p>
+  </div>
+  <div class="viewer-shell">
+    <div class="viewer-toggle">
+      <button class="v-btn active" data-model="scocca">Scocca</button>
+      <button class="v-btn" data-model="lid">Coperchio</button>
+    </div>
+    <div id="viewer3d">
+      <div id="viewerLoading" class="viewer-loading">Caricamento modello…</div>
+    </div>
+    <p class="viewer-hint">Trascina per ruotare · scorri per avvicinare · file .stl progettati in Fusion 360</p>
+  </div>
+</section>
+
+<!-- RISORSE -->
+<section id="risorse" class="how">
+  <div class="section-head">
+    <div class="num">07 — Risorse</div>
+    <h2>Per saperne di più su Makey Makey</h2>
+    <p>Materiale ufficiale e guide pratiche, utili per chi vuole costruire o approfondire un progetto simile.</p>
+  </div>
+  <div class="resources-grid">
+    <div class="video-embed">
+      <iframe width="100%" height="100%" src="https://www.youtube-nocookie.com/embed/aW8h9JqXg0w" title="Makey Makey — Guida al primo utilizzo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <ul class="resource-list">
+      <li><a href="https://makeymakey.com" target="_blank" rel="noopener">makeymakey.com</a><span>Sito ufficiale del produttore, JoyLabz.</span></li>
+      <li><a href="https://makeymakey.com/pages/how-to" target="_blank" rel="noopener">Guide "How-To" ufficiali</a><span>Raccolta di progetti e istruzioni passo passo.</span></li>
+      <li><a href="https://makeymakey.com/blogs/how-to-instructions/create-a-controller-to-plug-and-play-1" target="_blank" rel="noopener">Create a Controller to Plug and Play</a><span>La guida ufficiale per costruire un controller di gioco.</span></li>
+      <li><a href="https://learn.sparkfun.com/tutorials/makey-makey-quickstart-guide" target="_blank" rel="noopener">SparkFun Quickstart Guide</a><span>Come funziona la scheda, passo per passo.</span></li>
+      <li><a href="https://www.instructables.com/Create-a-Game-Controller-of-Your-Own/" target="_blank" rel="noopener">Instructables — Game Controller</a><span>Un tutorial della community per un controller fai-da-te.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="team">
+  <div class="section-head" style="margin:0 auto 0; text-align:center;">
+    <div class="num">Gruppo 2 — Progetto Fondazione TOG</div>
+    <h2>Realizzato da</h2>
+  </div>
+  <div class="members">
+    <div class="member">Raouj Wassim</div>
+    <div class="member">Alessandro Araujo</div>
+    <div class="member">Bamba Ndiaye</div>
+  </div>
+</section>
+
+<!-- ACCESSO / QR -->
+<section id="accesso" class="access">
+  <div class="section-head">
+    <div class="num">05 — Accesso</div>
+    <h2>Fai provare il progetto con un QR code</h2>
+    <p>Pubblica questa pagina online, incolla qui sotto il link ottenuto e genera il QR code da stampare accanto al controller in mostra.</p>
+  </div>
+  <div class="access-grid">
+    <div class="qr-box">
+      <label for="qr-url">Indirizzo del sito pubblicato</label>
+      <input type="text" id="qr-url" placeholder="https://tuonome.github.io/tog-controller">
+      <button onclick="generateQR()">Genera QR code</button>
+      <div id="qrcode"><span class="qr-placeholder">Il QR apparirà qui</span></div>
+      <a href="#" id="downloadLink" class="download-link" download="tog-controller-qr.png">Scarica immagine QR</a>
+    </div>
+    <div>
+      <h3 style="font-family:'Space Grotesk'; font-size:1.2rem; margin-bottom:6px;">Come mettere online questa pagina (gratis)</h3>
+      <ol>
+        <li><b>Netlify Drop</b> — il modo più veloce: vai su <span class="mono">app.netlify.com/drop</span> e trascina il file <span class="mono">index.html</span>. In pochi secondi ottieni un link pubblico.</li>
+        <li><b>GitHub Pages</b> — carica il file in un repository GitHub, attiva "Pages" nelle impostazioni del repo e ottieni un link tipo <span class="mono">nomeutente.github.io/repo</span>.</li>
+        <li><b>Google Sites / Canva</b> — alternative semplici se preferisci un editor visuale, poi copi il link pubblico.</li>
+        <li>Incolla il link ottenuto nel campo qui a fianco e premi <b>Genera QR code</b>: potrai scaricare l'immagine e stamparla per il vostro stand o cartellone.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Fondazione TOG · Progetto Gruppo 2 — Raouj Wassim, Alessandro Araujo, Bamba Ndiaye · ITS Giulio Natta, Technology and Digital Healthcare · 2026
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  // Circuit press demo
+  const demo = document.getElementById('circuitDemo');
+  const btn = document.getElementById('pressBtn');
+  const status = document.getElementById('demoStatus');
+  function press(){
+    demo.classList.add('pressed');
+    status.textContent = 'Circuito chiuso — segnale inviato al computer ⚡';
+    status.classList.add('live');
+  }
+  function release(){
+    demo.classList.remove('pressed');
+    status.textContent = 'Circuito aperto — nessun segnale';
+    status.classList.remove('live');
+  }
+  btn.addEventListener('mousedown', press);
+  btn.addEventListener('touchstart', (e)=>{e.preventDefault(); press();});
+  ['mouseup','mouseleave'].forEach(ev=>btn.addEventListener(ev, release));
+  btn.addEventListener('touchend', release);
+
+  // QR generator
+  function generateQR(){
+    const url = document.getElementById('qr-url').value.trim();
+    const box = document.getElementById('qrcode');
+    const dl = document.getElementById('downloadLink');
+    box.innerHTML = '';
+    if(!url){
+      box.innerHTML = '<span class="qr-placeholder">Inserisci prima un indirizzo valido</span>';
+      dl.style.display = 'none';
+      return;
+    }
+    new QRCode(box, { text: url, width: 200, height: 200, colorDark:"#211a12", colorLight:"#f4ead9" });
+    setTimeout(()=>{
+      const img = box.querySelector('img') || box.querySelector('canvas');
+      if(img){
+        const src = img.tagName === 'CANVAS' ? img.toDataURL('image/png') : img.src;
+        dl.href = src;
+        dl.style.display = 'inline-block';
+      }
+    }, 150);
+  }
+
+  // Pre-fill with the page's own address (works once this file is hosted somewhere)
+  window.addEventListener('load', ()=>{
+    const input = document.getElementById('qr-url');
+    const isLocalFile = window.location.protocol === 'file:';
+    if(!isLocalFile){
+      input.value = window.location.href;
+      generateQR();
+    }
+  });
+</script>
+
+<!-- ---------- 3D STL VIEWER (Scocca / Coperchio) ---------- -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+  const container = document.getElementById('viewer3d');
+  const loadingEl = document.getElementById('viewerLoading');
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  container.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+  const key = new THREE.DirectionalLight(0xffffff, 1.1);
+  key.position.set(4, 6, 5);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffc857, 0.55);
+  rim.position.set(-5, -3, -4);
+  scene.add(rim);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.autoRotate = true;
+  controls.autoRotateSpeed = 1.4;
+
+  const material = new THREE.MeshStandardMaterial({ color: 0xc9d0d4, metalness: 0.1, roughness: 0.55 });
+  const loader = new STLLoader();
+  const cache = {};
+  let currentMesh = null;
+
+  function frameObject(geometry){
+    geometry.center();
+    geometry.computeBoundingSphere();
+    const radius = geometry.boundingSphere.radius || 1;
+    const scale = 3.2 / radius;
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.scale.setScalar(scale);
+    mesh.rotation.x = -Math.PI / 2.4;
+    return mesh;
+  }
+
+  function showModel(name){
+    if(currentMesh){ scene.remove(currentMesh); }
+    if(cache[name]){
+      currentMesh = cache[name];
+      scene.add(currentMesh);
+      return;
+    }
+    loadingEl.style.display = 'flex';
+    const file = name === 'scocca' ? 'SCOCCA_PROGETTO_TOG.stl' : 'LID_PROGETTO_TOG.stl';
+    loader.load(file, (geometry) => {
+      const mesh = frameObject(geometry);
+      cache[name] = mesh;
+      currentMesh = mesh;
+      scene.add(mesh);
+      loadingEl.style.display = 'none';
+    }, undefined, () => {
+      loadingEl.textContent = 'Modello non disponibile: assicurati che ' + file + ' sia nella stessa cartella di index.html';
+    });
+  }
+
+  camera.position.set(0, 1.2, 5.5);
+
+  document.querySelectorAll('.v-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.v-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      showModel(btn.dataset.model);
+    });
+  });
+
+  showModel('scocca');
+
+  function animate(){
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = container.clientWidth / container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  });
+</script>
+</body>
+</html>
